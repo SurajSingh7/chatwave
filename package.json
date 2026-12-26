@@ -8,11 +8,12 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "node server.js --dev",
+    "dev": "env-cmd -f .env.development -- node server.js --dev",
     "build": "next build",
-    "start": "node server.js",
+    "build:production": "env-cmd -f .env.production -- next build",
+    "build:staging": "env-cmd -f .env.staging -- next build",
     "lint": "eslint",
-    "dev:pm2": "next build && pm2 startOrRestart ecosystem.config.cjs",
+    "dev:pm2": "npm run build:production && pm2 startOrRestart ecosystem.config.cjs",
     "postinstall": "patch-package"
   },
   "dependencies": {
@@ -39,6 +40,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
+    "env-cmd": "^11.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4"

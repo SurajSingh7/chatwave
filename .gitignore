@@ -43,3 +43,8 @@ next-env.d.ts
 
 # ChatWave: local media files (back them up separately)
 /storage/
+
+# ChatWave: deploy builds and server config (kept on this machine only)
+/production-builds/
+/staging-builds/
+deploy-staging.conf
