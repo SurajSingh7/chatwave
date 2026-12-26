@@ -1,0 +1,21 @@
+diff --git a/node_modules/@whiskeysockets/baileys/lib/Utils/decode-wa-message.js b/node_modules/@whiskeysockets/baileys/lib/Utils/decode-wa-message.js
+index 52ba6f9..31d6e9e 100644
+--- a/node_modules/@whiskeysockets/baileys/lib/Utils/decode-wa-message.js
++++ b/node_modules/@whiskeysockets/baileys/lib/Utils/decode-wa-message.js
+@@ -264,7 +264,15 @@ export const decryptMessageNode = (stanza, meId, meLid, repository, logger) => {
+                                 throw new Error(`Unknown e2e type: ${e2eType}`);
+                         }
+                         let msg = proto.Message.decode(e2eType !== 'plaintext' ? unpadRandomMax16(msgBuffer) : msgBuffer);
+-                        msg = msg.deviceSentMessage?.message || msg;
++                        // ChatWave patch: keep the outer messageContextInfo (it holds the messageSecret
++                        // needed to decrypt later edits) when unwrapping a message sent from the own phone
++                        if (msg.deviceSentMessage?.message) {
++                            const inner = msg.deviceSentMessage.message;
++                            if (msg.messageContextInfo && !inner.messageContextInfo) {
++                                inner.messageContextInfo = msg.messageContextInfo;
++                            }
++                            msg = inner;
++                        }
+                         if (msg.senderKeyDistributionMessage) {
+                             //eslint-disable-next-line max-depth
+                             try {
